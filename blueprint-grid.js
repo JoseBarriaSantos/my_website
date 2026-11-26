@@ -1,7 +1,7 @@
 // ----- Blueprint grid shader background -----
 // An original WebGL implementation of a "blueprint grid" look: navy backdrop,
 // fine minor gridlines, brighter major lines, a slow glow sweep and a vignette.
-// Same framework-free three.js pattern as hero.js. Mounts on <canvas id="blueprint-grid">.
+// Framework-free three.js. Mounts on <canvas id="blueprint-grid">.
 import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
 const canvas = document.getElementById("blueprint-grid");

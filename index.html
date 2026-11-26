@@ -8,7 +8,7 @@
     <!-- Optional: futuristic fonts (remove if you want fully offline/no external calls) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
 
     <link rel="icon" type="image/jpeg" href="images/website_icon.jpg" />
     <link rel="stylesheet" href="styles.css" />
@@ -21,49 +21,16 @@
     <!-- Blueprint grid shader — global page background (revealed below the hero) -->
     <canvas id="blueprint-grid" class="page-bg" aria-hidden="true"></canvas>
 
-    <header class="header">
-      <div class="header__inner">
-        <a class="brand" href="#about" aria-label="Go to Home">
-          <span class="brand__text">José Bárria</span>
-        </a>
-
-        <nav class="nav" aria-label="Primary">
-          <a class="nav__link" href="#portfolio">Portfolio</a>
-          <a class="nav__link" href="#chess">Chess</a>
-        </nav>
-      </div>
-    </header>
-
     <main class="main">
-      <!-- HOME / HERO -->
+      <!-- HOME / HERO: the name in ink dots; scrolling denoises it out of random noise (hero.js) -->
       <section id="home" class="hero">
-        <canvas id="hero-shader" class="hero__canvas" aria-hidden="true"></canvas>
-        <div class="hero__overlay">
-          <div class="hero__frame">
-            <h1 class="hero__title">
-              José Bárria
-            </h1>
-
-            <div class="hero__cta">
-              <a class="liquid-btn" href="#portfolio"><span>Portfolio</span></a>
-              <a class="liquid-btn" href="#chess"><span>Chess</span></a>
-            </div>
-          </div>
+        <h1 class="hero__title">José Bárria</h1>
+        <canvas id="hero-ink" class="hero__canvas" aria-hidden="true"></canvas>
+        <div class="hero__hint" aria-hidden="true">
+          <span class="hero__hint-text">Scroll to continue</span>
+          <span class="hero__step" id="hero-step">t = 1000</span>
         </div>
       </section>
-
-      <!-- SVG filter powering the liquid-glass button distortion -->
-      <svg class="glass-filter" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="container-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="turbulence" />
-            <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise" />
-            <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="70" xChannelSelector="R" yChannelSelector="B" result="displaced" />
-            <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur" />
-            <feComposite in="finalBlur" in2="finalBlur" operator="over" />
-          </filter>
-        </defs>
-      </svg>
 
       <!-- ABOUT -->
       <section id="about" class="section">

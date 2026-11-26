@@ -25,6 +25,13 @@
   --track-academic-soft: rgba(180,124,255,0.10);
   --track-academic-line: rgba(180,124,255,0.45);
   --track-academic-glow: rgba(180,124,255,0.30);
+
+  /* Hero: ink on paper (the name is drawn in dots by hero.js) */
+  --paper: #f4f2ed;
+  --ink: #1b2131;        /* iron-gall blue-black */
+  --ink-soft: #565b6b;   /* captions, 5.9:1 on paper */
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-note: "Newsreader", Georgia, "Times New Roman", serif;
 }
 
 * { box-sizing: border-box; }
@@ -88,67 +95,6 @@ a { color: inherit; text-decoration: none; }
     linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
   background-size: 48px 48px;
-}
-
-/* ---------- Header / Nav ---------- */
-.header{
-  position: absolute;   /* lives inside the hero and scrolls away with it */
-  top: 0;
-  left: 0;
-  right: 0;
-  background: transparent;   /* shader shows through */
-  z-index: 50;
-  text-shadow: 0 1px 14px rgba(0,0,0,0.55);  /* legible over the hero shader */
-}
-.header__inner{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: min(1100px, calc(100% - 40px));
-  margin: 0 auto;
-  padding: 14px 0;
-  gap: 16px;
-}
-.brand{
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: Orbitron, Inter, system-ui, sans-serif;
-  letter-spacing: 0.08em;
-}
-.brand__mark{
-  color: var(--neon);
-  text-shadow: 0 0 14px rgba(0,229,255,0.35);
-}
-.nav{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-}
-.nav__link{
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  color: var(--muted);
-  font-size: 14px;
-  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
-}
-.nav__link:hover{
-  color: var(--fg);
-  border-color: rgba(255,255,255,0.14);
-  background: rgba(255,255,255,0.04);
-}
-.nav__link--accent{
-  color: var(--neon);
-  border-color: rgba(0,229,255,0.25);
-  background: rgba(0,229,255,0.06);
-  border-radius: 999px;
-}
-.nav__link--accent:hover{
-  color: #fff;
-  border-color: rgba(0,229,255,0.45);
-  background: rgba(0,229,255,0.12);
 }
 
 /* ---------- Sections ---------- */
@@ -961,17 +907,18 @@ a { color: inherit; text-decoration: none; }
   50% { box-shadow: 0 0 16px rgba(0,229,255,0.7); }
 }
 
-/* ---------- Hero (WebGL shader) ---------- */
+/* ---------- Hero (diffusion) ----------
+   One screen-sized sheet of paper with the name drawn in ink dots at its
+   centre. While the page is at the top, hero.js holds it there and scroll
+   gestures drive the denoising instead; see "the hero holds the page" in hero.js. */
 .hero{
   position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;   /* fill the viewport top-to-bottom */
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 100vh;
+  height: 100svh;   /* steady on phones: doesn't resize as the URL bar hides */
   overflow: hidden;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  background: #000;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
 }
 .hero__canvas{
   position: absolute;
@@ -979,80 +926,99 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   height: 100%;
   display: block;
-  z-index: 0;
 }
-/* Fade the shader into the page background at the edges */
-.hero__overlay{
-  position: relative;
-  z-index: 1;
-  width: min(760px, calc(100% - 40px));
-  padding: 8px;
-  border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(7,9,15,0.30);
-  backdrop-filter: blur(2px);
-  border-radius: 6px;
-}
-.hero__frame{
-  border: 1px solid rgba(255,255,255,0.10);
-  border-radius: 4px;
-  padding: 44px 28px;
-  text-align: center;
-}
-.hero__eyebrow{
-  font-family: Orbitron, Inter, system-ui, sans-serif;
-  letter-spacing: 0.22em;
-  font-size: 12px;
-  color: rgba(255,255,255,0.72);
-  margin: 0 0 16px;
-}
-.hero__title{
-  margin: 0 0 14px;
-  font-family: Orbitron, Inter, system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.08;
-  font-size: clamp(30px, 5vw, 60px);
-  color: #fff;
-}
-.hero__lead{
-  margin: 0 auto;
-  max-width: 52ch;
-  color: rgba(255,255,255,0.78);
-  font-size: clamp(14px, 1.6vw, 18px);
-}
-.hero__status{
-  margin: 26px 0 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.hero__status-text{
-  font-size: 13px;
-  color: #22c55e;
-}
-.hero__cta{
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 30px;
+/* Paper grain, laid over the ink so the dots sit in the paper, not on top of it */
+.hero::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .26;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .31  0 0 0 0 .3  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* Hero text fades in straight away (CSS, so it doesn't wait on the Motion CDN) */
-.hero__title,
-.hero__lead,
-.hero__cta{
-  animation: hero-fade-in 7200ms ease-out both;
+/* The canvas is the visible name; the h1 is for screen readers and search,
+   and only shows if the recording (trajectory.js) fails to load. */
+.hero__title{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-@keyframes hero-fade-in{
-  from{ opacity: 0; }
-  to{ opacity: 1; }
+.hero--fallback .hero__title{
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip-path: none;
+  display: grid;
+  place-items: center;
+  font: italic 400 clamp(44px, 9vw, 112px)/1 var(--font-note);
+}
+
+/* "Scroll to continue" with the step counter beside it: full ink on a soft
+   patch of paper that clears the noise dots behind it, and a bobbing chevron
+   underneath. Three columns: the counter sits right of the text and the empty
+   left column mirrors it, so the text and chevron stay centred on the page. */
+.hero__hint{
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  z-index: 3;   /* above the paper grain, so it stays crisp */
+  width: max-content;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  gap: 10px 14px;
+  padding: 10px 16px 8px;
+  border-radius: 999px;
+  background: rgb(244 242 237 / .6);   /* --paper, see-through */
+  box-shadow: 0 0 22px 16px rgb(244 242 237 / .6);
+  white-space: nowrap;
+  color: var(--ink);
+  transition: opacity .5s ease, visibility .5s;
+}
+.hero--quiet .hero__hint{ opacity: 0; visibility: hidden; }
+.hero__hint-text{
+  grid-column: 2;
+  font: 500 13px/1 var(--font-data);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hero__step{
+  grid-column: 3;
+  justify-self: start;
+  min-width: 8ch;   /* fits "t = 1000", so the hint never changes width */
+  font: 500 12px/1 var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.hero--fallback .hero__step{ display: none; }
+.hero__hint::after{
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  animation: hint-bob 1.6s ease-in-out infinite;
+}
+@keyframes hint-bob{
+  0%, 100%{ transform: translateY(-2px) rotate(45deg); }
+  50%{ transform: translateY(3px) rotate(45deg); }
 }
 @media (prefers-reduced-motion: reduce){
-  .hero__title,
-  .hero__lead,
-  .hero__cta{ animation: none; }
+  .hero__hint::after{ animation: none; }
 }
 
 /* Ping dot (port of Tailwind animate-ping) */
@@ -1083,70 +1049,8 @@ a { color: inherit; text-decoration: none; }
   75%, 100% { transform: scale(2.2); opacity: 0; }
 }
 
-/* ---------- Liquid-glass button ---------- */
-.glass-filter{
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-.liquid-btn{
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 48px;
-  padding: 0 32px;
-  border-radius: 999px;
-  color: #fff;
-  font-weight: 600;
-  font-size: 15px;
-  cursor: pointer;
-  transition: transform 300ms ease;
-}
-.liquid-btn:hover{ transform: scale(1.05); }
-.liquid-btn > span{
-  position: relative;
-  z-index: 10;
-  pointer-events: none;
-}
-/* Glass rim + inner highlights (dark-theme variant) */
-.liquid-btn::before{
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: 999px;
-  transition: all 300ms ease;
-  box-shadow:
-    0 0 8px rgba(0,0,0,0.03),
-    0 2px 6px rgba(0,0,0,0.08),
-    inset 3px 3px 0.5px -3.5px rgba(255,255,255,0.09),
-    inset -3px -3px 0.5px -3.5px rgba(255,255,255,0.85),
-    inset 1px 1px 1px -0.5px rgba(255,255,255,0.6),
-    inset -1px -1px 1px -0.5px rgba(255,255,255,0.6),
-    inset 0 0 6px 6px rgba(255,255,255,0.12),
-    inset 0 0 2px 2px rgba(255,255,255,0.06),
-    0 0 12px rgba(0,0,0,0.15);
-}
-/* Liquid distortion of whatever is behind the button.
-   Renders where SVG-referenced backdrop-filter is supported (e.g. Firefox);
-   degrades gracefully to the glass rim above elsewhere. */
-.liquid-btn::after{
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 999px;
-  overflow: hidden;
-  -webkit-backdrop-filter: url("#container-glass");
-  backdrop-filter: url("#container-glass");
-}
-
 @media (prefers-reduced-motion: reduce){
   .ping__ring{ animation: none; }
-  .liquid-btn{ transition: none; }
 }
 
 /* ---------- Hover pop-out depth (scale is handled by Motion) ---------- */
