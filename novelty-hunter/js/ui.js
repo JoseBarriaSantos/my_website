@@ -659,7 +659,7 @@
     $("#info-games-after").textContent = r.games_after ?? "Not in DB";
     const gaWarn = document.getElementById("games-after-warn");
     // Lichess only returns the 12 most popular moves, so "0 after" can be a false negative
-    if (gaWarn) gaWarn.hidden = !(r.games_before > 10000 && !r.games_after);
+    if (gaWarn) gaWarn.hidden = !(r.games_before > 100 && r.games_after === 0);
     $("#info-rarity-score").textContent = r.rarity_score.toFixed(2);
     $("#info-efficiency-score").textContent = r.efficiency_score.toFixed(2);
     $("#info-early-nov-score").textContent = r.early_nov_score.toFixed(2);
@@ -777,15 +777,24 @@
     if (e.key === "f" || e.key === "F") { e.preventDefault(); if (board) board.toggleOrientation(); }
   });
 
-  document.getElementById("export-pgn-btn")?.addEventListener("click", () => {
-    const pgns = results.map(r => r.game_pgn).filter(Boolean).join("\n\n");
-    const blob = new Blob([pgns], { type: "application/x-chess-pgn" });
+  function downloadPgn(text, filename) {
+    const blob = new Blob([text], { type: "application/x-chess-pgn" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "novelty-hunter-games.pgn";
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("export-game-pgn-btn")?.addEventListener("click", () => {
+    const pgn = results[gameIdx]?.game_pgn;
+    if (pgn) downloadPgn(pgn, `novelty-hunter-game-${gameIdx + 1}.pgn`);
+  });
+
+  document.getElementById("export-pgn-btn")?.addEventListener("click", () => {
+    const pgns = results.map(r => r.game_pgn).filter(Boolean).join("\n\n");
+    downloadPgn(pgns, "novelty-hunter-games.pgn");
   });
 
   // ── Beforeunload warning during analysis ─────────────────────
@@ -885,7 +894,7 @@
   }
 
   // ── Tooltip portal ────────────────────────────────────────────
-  document.querySelectorAll(".tooltip-anchor").forEach(anchor => {
+  document.querySelectorAll("[data-tooltip]").forEach(anchor => {
     let tip = null;
     let hideTimer = null;
 

@@ -289,7 +289,10 @@
             <span id="move-label" class="nav-label">Start position</span>
             <span class="keyboard-hint">&larr;&rarr; to make moves</span>
           </div>
-          <button id="export-pgn-btn" class="btn btn--ghost export-pgn-btn">Export PGNs</button>
+          <div class="export-pgn-btns">
+            <button id="export-game-pgn-btn" class="btn btn--ghost export-pgn-btn">Export game PGN</button>
+            <button id="export-pgn-btn" class="btn btn--ghost export-pgn-btn">Export all games PGNs</button>
+          </div>
         </div>
 
         <div class="sidebar">
@@ -335,11 +338,9 @@
               <span id="info-games-before" class="info-value"></span>
             </div>
             <div class="info-field">
-              <span class="info-label">Master Games After
-                <span id="games-after-warn" class="tooltip-anchor"
-                  data-tooltip="Woah, there were a lot of games reached before this move and we found 0 after.&#10;&#10;That might be because we can only retrieve&#10;the 12 most popular moves in a position.&#10;Sorry about that!" hidden>?</span>
-              </span>
-              <span id="info-games-after" class="info-value"></span>
+              <span class="info-label">Master Games After</span>
+              <span class="info-value"><span id="info-games-after"></span><span id="games-after-warn" class="games-after-warn"
+                  data-tooltip="This number can be wrong because we can only pull the 12 most popular moves from Lichess' API." hidden>⚠</span></span>
             </div>
           </div>
 

@@ -518,8 +518,13 @@ a { color: inherit; text-decoration: none; }
   align-items: flex-start;
 }
 
-.export-pgn-btn {
+.export-pgn-btns {
+  display: flex;
+  gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+.export-pgn-btn {
   font-size: 0.8rem;
   padding: 0.3rem 0.75rem;
   align-self: flex-start;
@@ -664,6 +669,14 @@ a { color: inherit; text-decoration: none; }
   font-size: 1rem;
   line-height: 1;
   flex-shrink: 0;
+}
+
+.games-after-warn {
+  color: #FFD700;
+  font-size: 1rem;
+  line-height: 1;
+  margin-left: 0.35rem;
+  cursor: default;
 }
 
 .sidebar-divider {
